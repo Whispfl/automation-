@@ -190,4 +190,75 @@ local copy=bundle()
 api=create()
 equal(pcall(copy),false,"Duplicate panel prevented")
 api:Destroy()
+-- Omitted Rifts is a native display fallback, never an observed numeric zero.
+local function firstOffer()
+	local defs=catalog.Upgrades
+	profile.Coins,profile.Gems=400000,1000000
+	profile.MasteryLevels={Pets=3,Buffs=3,Shops=1}
+	profile.MasteryUpgrades={{Type="Equips"},{Type="Walkspeed"},{Type="Sale"}}
+	defs.Pets.Levels[3].Upgrades={{Type="Equips"}}
+	defs.Pets.Levels[4]=tier(250000)
+	defs.Buffs.Levels[3]=tier(75500)
+	defs.Buffs.Levels[3].Upgrades={{Type="Walkspeed"}}
+	defs.Buffs.Levels[4]=tier(150000)
+	defs.Shops.Levels[1].Upgrades={{Type="Sale"}}
+	defs.Shops.Levels[2]=tier(6500,"Gems")
+	defs.Rifts.Levels[1].Upgrades={{Type="UnlockRiftSummon"}}
+	defs.Rifts.Levels[2]=tier(35000000,"Gems")
+	defs.Rifts.Levels[2].Upgrades={{Type="BetterShardLuck"}}
+end
+reset()
+firstOffer()
+api=run("REVIEW",config)
+local auto=api:GetPreview()
+equal(auto.Branch,"Pets","Verified funded goal first")
+assert(auto.Hold:find("Rifts tier 1 estimate") and auto.Progress:find("Rifts unknown"))
+equal(auto.GateHeld,true,"Estimated tier cannot clear gate")
+click("Saved")
+local inferred=expect(api,"ESTIMATE")
+equal(inferred.Cost,5000000,"Catalog price")
+equal(inferred.Shortfall,4002000,"Reserve-aware estimated gap")
+equal(inferred.GateHeld,true,"Unconfirmed progress")
+equal(profile.MasteryLevels.Rifts,nil,"Native table untouched")
+assert(find("Goal").Text:find("estimate") and find("Next").Text:find("on hold"))
+profile.MasteryLevels.Rifts=0
+click("Refresh")
+local explicit=expect(api,"FUND")
+assert(explicit.Progress:find("Rifts 0/2") and not explicit.Hold)
+profile.MasteryLevels.Rifts=1
+table.insert(profile.MasteryUpgrades,{Type="UnlockRiftSummon"})
+click("Refresh")
+equal(expect(api,"FUND").Tier,2,"Level change supersedes estimate")
+api:Destroy()
+
+local function rejectEstimate(edit)
+	reset()
+	firstOffer()
+	edit()
+	local a,r=run("REVIEW",config)
+	assert(r.Hold and not r.Hold:find("estimate") and r.GateHeld)
+	a:Destroy()
+end
+rejectEstimate(function() profile.MasteryLevels.Rifts="0" end)
+rejectEstimate(function() profile.MasteryLevels.Rifts=false end)
+rejectEstimate(function() profile.MasteryLevels.Rifts=-1 end)
+rejectEstimate(function() profile.MasteryLevels.Shops=nil end)
+rejectEstimate(function() profile.MasteryUpgrades=nil end)
+rejectEstimate(function() profile.MasteryUpgrades={} end)
+rejectEstimate(function() profile.MasteryUpgrades[2]=nil end)
+rejectEstimate(function() profile.MasteryUpgrades[2].Type="Other" end)
+rejectEstimate(function() table.insert(profile.MasteryUpgrades,{Type="UnlockRiftSummon"}) end)
+rejectEstimate(function() table.insert(profile.MasteryUpgrades,{Type="BetterShardLuck"}) end)
+rejectEstimate(function() catalog.Upgrades.Rifts.Levels[1].Cost.Currency="Coins" end)
+rejectEstimate(function() catalog.Upgrades.Rifts.Levels[1].Upgrades={{Type="NewEffect"}} end)
+rejectEstimate(function() catalog.Upgrades.Rifts.Levels[1].UnlockEarly=function() return true end end)
+rejectEstimate(function() profile.Gems=nil end)
+local limited=check("REVIEW",firstOffer,nil,{BUDGET_SETTINGS={SPENDING_LIMITS={Gems=0}}})
+assert(limited.GateHeld and limited.Hold:find("spending limit"))
+local only=check("ESTIMATE",function()
+	firstOffer()
+	for _,name in ipairs({"Pets","Buffs","Shops"}) do table.remove(catalog.Upgrades[name].Levels) end
+	profile.Gems=8000000
+end)
+assert(only.GateHeld and only.Shortfall==0 and only.Kind~="WORLD")
 print("[OC2] PASS",count,"assertions. Three account scenarios and panel/control regressions. Synthetic data only.")

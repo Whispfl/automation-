@@ -39,6 +39,12 @@ Start reads the current account. Refresh checks again. Pause freezes the display
 
 The picker switches between automatic ranking and an ordered list supplied in Config. Mastery and Progression review reachable tiers, Farming prioritizes funding a known tier, and World Unlock remains behind the permanent Mastery check. Unavailable priorities retain their position. No profile storage or further activities are implemented. Missing progress stays unknown. No income sample means no ETA. Displayed prices and spending limits support planning only. The preview cannot establish an actual remaining allowance, eligibility on the server or a successful purchase.
 
+## Reading the Rifts estimate
+
+When the Rifts level is absent from an otherwise populated account, the preview can show a first-tier estimate. It checks the received upgrade list against other earned Mastery tiers, rules out existing Rift effects and reads the first offer from the current catalog. Missing or conflicting evidence leaves the warning in place.
+
+The account snapshot still says **Rifts unknown** because no numerical level was received. Full Auto favors verified tiers. With Farming first, an unfunded Rifts estimate can appear when no verified funding gap takes precedence. The estimate never counts as completion or clears a paid world. Refresh after any account change.
+
 ## Source boundaries
 
 `scripts/preview-bundle.mjs` links selected methods of the existing account reader, GameKnowledge and OCBrain, together with TaskScheduler and MasteryPolicy. The controller schedules a read on demand and groups account updates. Definitions and LocalData are read from the client only when started. Receipt verification is outside this milestone.
