@@ -1,0 +1,46 @@
+# Account and goal preview
+
+This milestone answers one question. What prerequisite or reachable permanent Mastery tier should the account review next?
+
+The [bundle](../dist/OC.lua) returns a function accepting a Config table. The [self-contained version](../dist/OC.local.lua) embeds that same distribution. Both start idle. There is no live-action mode, automated movement, spending, free claim, ticket use or gameplay adapter. No profile data is exported or persisted.
+
+## Offline checks
+
+With Node, the existing Luau CLI tools in `.tools/luau`, and the complete release history available, run these from the repository root.
+
+```sh
+node scripts/build.mjs
+node scripts/test.mjs
+node scripts/preview-report.mjs
+```
+
+The last command writes `.test-output/OC-2-Preview.html` from the three synthetic test results. The HTML compares the decisions. It is independent of Roblox rendering. For a focused iteration, `node scripts/test-preview.mjs` runs the new suite alone.
+
+| Example | Expected recommendation |
+| --- | --- |
+| Fresh, no Outer Space | Reach Outer Space. Re-evaluate the first tier when access arrives. |
+| Returning, 42,000 Gems with 2,000 protected | Fund Shops tier 1. The example price is 50,000 Gems, leaving a 10,000 Gem gap. |
+| Incomplete, no Shops level | State which field is unavailable and hold the paid world. Other independently verified tiers can still be reviewed. |
+
+## Preview controls
+
+An example of the supported preferences follows. The two modes share the same access checks. Leaving the goal list empty selects Full Auto.
+
+```lua
+local Config = {
+    GENERAL_SETTINGS = { PREVIEW_ONLY = true, FULL_AUTO = true, AUTO_START = false },
+    BRAIN_SETTINGS = { PREFERRED_GOALS = { "Farming", "Mastery", "World Unlock" } },
+    MASTERY_SETTINGS = { PREFERRED_BRANCHES = { "Pets", "Buffs", "Shops", "Rifts", "Minigames" } },
+    BUDGET_SETTINGS = { MINIMUM_BALANCES = { Gems = 2000 } },
+}
+```
+
+Start reads the current account. Refresh checks again. Pause freezes the displayed snapshot. Resume reads new data. Stop clears the preview and disconnects its subscriptions. Close releases the panel and scheduler. The controller also provides `GetPreview()`, `SetFullAuto(boolean)` and `Destroy()`.
+
+The picker switches between automatic ranking and an ordered list supplied in Config. Mastery and Progression review reachable tiers, Farming prioritizes funding a known tier, and World Unlock remains behind the permanent Mastery check. Unavailable priorities retain their position. No profile storage or further activities are implemented. Missing progress stays unknown. No income sample means no ETA. Displayed prices and spending limits support planning only. The preview cannot establish an actual remaining allowance, eligibility on the server or a successful purchase.
+
+## Source boundaries
+
+`scripts/preview-bundle.mjs` links selected methods of the existing account reader, GameKnowledge and OCBrain, together with TaskScheduler and MasteryPolicy. The controller schedules a read on demand and groups account updates. Definitions and LocalData are read from the client only when started. Receipt verification is outside this milestone.
+
+The unchanged OC 1.0 production source, prior examples and tests remain in their original directories. The legacy runner uses a separate ignored local checkout of `7284f78` so its exact artifact comparisons are meaningful. Its first run needs Git local clone access. No online testing is involved.

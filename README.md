@@ -1,4 +1,8 @@
-# BGSI OC — disabled Phase 5 native wheel-spin candidate
+# OC 2.0 · Read-only account and goal preview
+
+This branch builds [Milestone 1](oc2/README.md). Its two distribution files contain only the preview. They start idle, show a recommendation and cannot run gameplay tasks. The archived OC 1.0 material below describes the previous branch and its original test boundaries. No previous action approvals carry forward.
+
+## Historical OC 1.0 release notes
 
 [Remote wheel trial](docs/PHASE5-WHEEL-SPIN-REMOTE.md), build **c43d84fc5121**, permits an initialized native spin with its UI closed and without approaching the wheel. No UI opening or teleport is added. All previous releases remain pinned; server acceptance from afar awaits the owner's one authorized ticket trial. The [complete remote preflight](examples/Phase5WheelSpinRemoteDisabled.luau) remains read-only with spin permission OFF. Future concurrent farming must preserve honest currency-reward attribution.
 
