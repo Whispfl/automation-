@@ -22,6 +22,14 @@ The last command writes `.test-output/OC-2-Preview.html` from the three syntheti
 | Returning, 42,000 Gems with 2,000 protected | Fund Shops tier 1. The example price is 50,000 Gems, leaving a 10,000 Gem gap. |
 | Incomplete, no Shops level | State which field is unavailable and hold the paid world. Other independently verified tiers can still be reviewed. |
 
+## MS02 offline Mastery progression
+
+Run `node scripts/test-progression.mjs` after the build. The full suite includes it. Two runs must produce the same decision trace in `.test-output/MS02-trace.txt`. The test uses the preview constructor, its existing Brain and scheduler, and synthetic account changes. Neither the sequence nor its simulation input ships in either distribution.
+
+The returning fixture starts with 42,000 Gems and protects 2,000. A synthetic Shops tier costs 50,000, so the gap is 10,000. At 52,000 the test records one simulated decision. It supplies the resulting snapshots separately. Only the expected debit plus the matching tier or a distinct new effect confirms the result. The next eligible goal in the example is Buffs tier 3. All amounts are test data.
+
+Read **Planner proposal** separately from **Accepted next goal** in the trace. An early tier update can produce a world proposal while the debit is missing. The sequence holds that proposal. A debit arriving first can leave independent funding advice available without retrying the upgrade. The in-memory test record survives Pause and Stop within the scenario. It makes no claim about persistent storage, real account changes or server receipts.
+
 ## Preview controls
 
 An example of the supported preferences follows. The two modes share the same access checks. Leaving the goal list empty selects Full Auto.
